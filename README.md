@@ -24,9 +24,9 @@ Open http://localhost:3000. For a production build run `npm run build` and `npm 
 ## Notes before production
 
 - Some local images are screenshot-derived and may look soft on large screens. Replace with licensed original high-resolution images. The wordmark is a text approximation.
-- Gallery color choices are CSS filter previews, not official vehicle paint renders. Replace with genuine variant images for production.
-- Pricing and specifications are taken from the provided design; they have not been independently verified. The duplicate reason labels in the reference were expanded into distinct demo categories. Footer links are internal anchors; no external policy URLs were supplied.
-- Test drive/contact dialogs are functional local demos only. No personal information is persisted or sent. Connect an appropriate backend or CRM before enabling live submissions.
+- The gallery uses the supplied PNGs for six exterior colours, with three views per colour.
+- Pricing and specifications are taken from the provided design; they have not been independently verified. The duplicate reason labels in the reference were expanded into distinct demo categories.
+- The test-drive popup is a local demo. No personal information is persisted or sent. Contact links open the phone app for Škoda’s toll-free number.
 - No backend, external API or environment variables are required to start the frontend.
 
 ## Validation status

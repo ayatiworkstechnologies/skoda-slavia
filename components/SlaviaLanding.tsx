@@ -18,19 +18,28 @@ const reasons = [
   { title: 'Premium Comfort', image: 'premium-comfort.png', width: 1004, height: 1004, cutout: false, text: 'A welcoming cabin and comfort for every journey.' },
 ];
 const views = [
-  { title: 'Front three-quarter view', image: 'slavia-gallery.png', width: 2400, height: 1027 },
-  { title: 'Side profile', image: 'slavia-side.png', width: 792, height: 319 },
-  { title: 'Alternate front view', image: 'slavia-front.png', width: 660, height: 330 },
+  'Front three-quarter view',
+  'Side profile',
+  'Alternate front view',
 ];
 const shades = [
-  { title: 'Ice blue', value: '#d9eef4', filter: 'none' },
-  { title: 'Blue', value: '#294d9b', filter: 'hue-rotate(38deg) saturate(1.8)' },
-  { title: 'Copper', value: '#a95b4e', filter: 'hue-rotate(175deg) saturate(1.6)' },
-  { title: 'Grey', value: '#909090', filter: 'grayscale(1)' },
-  { title: 'Dark', value: '#161718', filter: 'grayscale(1) brightness(.67)' },
-  { title: 'Pale blue', value: '#cce8eb', filter: 'saturate(.65) brightness(1.08)' },
+  { title: 'Green-white', imagePrefix: 'green-white', value: '#a9c9c8' },
+  { title: 'White', imagePrefix: 'white', value: '#ffffff' },
+  { title: 'Black', imagePrefix: 'black', value: '#161718' },
+  { title: 'Red', imagePrefix: 'red', value: '#aa1529' },
+  { title: 'Blue', imagePrefix: 'blue', value: '#124a86' },
+  { title: 'Steel-grey', imagePrefix: 'steel-grey', value: '#686e73' },
 ];
-type ModalKind = 'test-drive' | 'contact';
+const contactHref = 'tel:1800123090909';
+const dealersByCity: Record<string, string[]> = {
+  Bengaluru: ['TAFE Access Škoda, St Marks Road', 'PPS Škoda, Rajajinagar'],
+  Chennai: ['Gurudev Škoda, Kattupakkam', 'Kun Škoda, Perungudi'],
+  Delhi: ['Buglee Škoda, Moti Nagar', 'Jai Škoda, Safdarjung Enclave'],
+  Hyderabad: ['Mahavir Škoda, Jubilee Hills', 'Mody Škoda, Attapur'],
+  Mumbai: ['Mody Škoda, Worli'],
+  Pune: ['Garve Škoda, Bhandarkar Road', 'Dhone Škoda, Parvati'],
+  'Other city': [],
+};
 
 function Arrow({ left = false }: { left?: boolean }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={left ? { transform: 'rotate(180deg)' } : undefined}><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -40,16 +49,22 @@ export default function SlaviaLanding() {
   const [reason, setReason] = useState(1);
   const [view, setView] = useState({ index: 0, direction: 0 });
   const [shade, setShade] = useState(0);
-  const [modal, setModal] = useState<ModalKind | null>(null);
+  const [testDriveOpen, setTestDriveOpen] = useState(false);
+  const [city, setCity] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
-  const openModal = (kind: ModalKind) => { lastFocus.current = document.activeElement as HTMLElement; setSubmitted(false); setModal(kind); };
-  const closeModal = () => { dialog.current?.close(); setModal(null); lastFocus.current?.focus(); };
+  const openTestDrive = () => {
+    lastFocus.current = document.activeElement as HTMLElement;
+    setSubmitted(false);
+    setCity('');
+    setTestDriveOpen(true);
+  };
+  const closeModal = () => { dialog.current?.close(); setTestDriveOpen(false); lastFocus.current?.focus(); };
   useEffect(() => {
-    if (modal && dialog.current && !dialog.current.open) dialog.current.showModal();
-  }, [modal]);
+    if (testDriveOpen && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [testDriveOpen]);
   useEffect(() => {
     const content = main.current;
     if (!content || !('IntersectionObserver' in window)) return;
@@ -69,14 +84,16 @@ export default function SlaviaLanding() {
     direction,
   }));
   const activeView = views[view.index];
+  const activeShade = shades[shade];
+  const galleryImage = `/images/${activeShade.imagePrefix}-${view.index + 1}.png`;
   const activeReason = reasons[reason];
-  const actions = (extra = '') => <div className={`flex flex-wrap items-center gap-4 ${extra}`}><button className="pill pill-primary" onClick={() => openModal('test-drive')}>Book a Test Drive</button><button className="pill pill-dark" onClick={() => openModal('contact')}>Contact</button></div>;
+  const actions = (extra = '') => <div className={`flex flex-wrap items-center gap-4 ${extra}`}><button className="pill pill-primary" onClick={openTestDrive}>Book a Test Drive</button><a className="pill pill-dark" href={contactHref}>Contact</a></div>;
 
   return (
     <>
       <header className="site-header shell flex items-center justify-between gap-4">
         <a className="brand flex items-center gap-5" href="#home" aria-label="Škoda Slavia home"><span className="wordmark">ŠKODA</span><span className="brand-divider"/><span className="model">Škoda Slavia</span></a>
-        <button className="pill pill-primary" onClick={() => openModal('test-drive')}>Book a Test Drive</button>
+        <button className="pill pill-primary" onClick={openTestDrive}>Book a Test Drive</button>
       </header>
       <main id="home" ref={main}>
         <section className="hero shell relative" aria-labelledby="hero-title">
@@ -102,7 +119,7 @@ export default function SlaviaLanding() {
           <div className="reason-band" aria-hidden="true"/>
           <div className="shell reason-grid">
             <div className={`reason-visual ${!activeReason.cutout ? 'reason-photo' : ''}`} key={activeReason.image}><Image src={`/images/${activeReason.image}`} alt={activeReason.title} width={activeReason.width} height={activeReason.height} className="reason-img"/></div>
-            <div className="reason-copy" data-reveal="text"><h2 id="reasons-title">FIVE REASONS. ONE<br className="desktop-br"/> EXCEPTIONAL SEDAN.</h2><p className="body-copy">European craftsmanship meets everyday excellence.</p><button className="pill pill-primary" onClick={() => openModal('test-drive')}>Book a Test Drive</button></div>
+            <div className="reason-copy" data-reveal="text"><h2 id="reasons-title">FIVE REASONS. ONE<br className="desktop-br"/> EXCEPTIONAL SEDAN.</h2><p className="body-copy">European craftsmanship meets everyday excellence.</p><button className="pill pill-primary" onClick={openTestDrive}>Book a Test Drive</button></div>
             <div className="reason-menu" aria-label="Reasons to discover the Slavia">{reasons.map((item,index) => <button key={item.title} type="button" aria-pressed={reason===index} onClick={() => setReason(index)} className={reason===index ? 'reason-option active' : 'reason-option'}><span>{String(index+1).padStart(2,'0')} _</span> {item.title}</button>)}</div>
             <p className="reason-caption" aria-live="polite">{activeReason.text}</p>
           </div>
@@ -114,7 +131,7 @@ export default function SlaviaLanding() {
               <h2 id="gallery-title">DISCOVER THE ŠKODA SLAVIA.</h2>
               <p className="eyebrow">EXTERIOR</p>
             </div>
-            <div className="swatches" role="group" aria-label="Illustrative color previews">
+            <div className="swatches" role="group" aria-label="Exterior colors">
               {shades.map((item, index) => (
                 <button className="swatch" key={item.title} aria-label={`${item.title} color preview`} aria-pressed={shade === index} title={item.title} onClick={() => setShade(index)}>
                   <span style={{ backgroundColor: item.value }} />
@@ -125,10 +142,10 @@ export default function SlaviaLanding() {
               <button className="arrow-button" aria-label="Previous exterior view" onClick={() => changeView(-1)}><Arrow left /></button>
               <button className="arrow-button arrow-filled" aria-label="Next exterior view" onClick={() => changeView(1)}><Arrow /></button>
             </div>
-            <div className="gallery-car" key={activeView.image} data-direction={view.direction}>
-              <Image src={`/images/${activeView.image}`} alt={activeView.title} width={activeView.width} height={activeView.height} style={{ filter: shades[shade].filter }} className="object-contain" />
+            <div className="gallery-car" key={view.index} data-direction={view.direction}>
+              <Image src={galleryImage} alt={`${activeShade.title} Škoda Slavia, ${activeView.toLowerCase()}`} width={861} height={361} className="object-contain" />
             </div>
-            <p className="sr-only" aria-live="polite">{activeView.title}; {shades[shade].title} illustrative preview</p>
+            <p className="sr-only" aria-live="polite">{activeShade.title}. {activeView}.</p>
             <dl className="gallery-specs">
               {[[ '150 PS', 'Max Power' ], [ '250 Nm', 'Max Torque' ], [ '7-Speed DSG', 'Transmission' ]].map(([value, label]) => (
                 <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
@@ -151,30 +168,45 @@ export default function SlaviaLanding() {
           {actions('justify-center')}
         </section>
       </main>
-      <footer className="footer"><div className="shell flex flex-wrap items-center justify-between gap-4"><p>© 2026 Škoda Auto India · Concept landing page</p><nav aria-label="Footer navigation" className="flex flex-wrap gap-5"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#gallery">Gallery</a><button onClick={() => openModal('contact')}>Contact</button></nav></div></footer>
+      <footer className="footer"><div className="shell flex flex-wrap items-center justify-between gap-4"><p>© 2026 Škoda Auto India · Concept landing page</p><nav aria-label="Footer navigation" className="flex flex-wrap gap-5"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#gallery">Gallery</a><a href={contactHref}>Contact</a></nav></div></footer>
       <dialog
         ref={dialog}
-        className={modal === 'test-drive' ? 'enquiry-dialog test-drive-dialog' : 'enquiry-dialog'}
+        className="enquiry-dialog test-drive-dialog"
         onCancel={(event) => { event.preventDefault(); closeModal(); }}
         onClick={(event) => { if (event.target === event.currentTarget) closeModal(); }}
         aria-labelledby="dialog-title"
       >
         <div className="dialog-content">
           <button className="dialog-close" type="button" onClick={closeModal} aria-label="Close dialog">×</button>
-          <h2 id="dialog-title">{modal === 'test-drive' ? 'Book a Test Drive' : 'Contact Us'}</h2>
+          <h2 id="dialog-title">Book a Test Drive</h2>
           {submitted ? (
             <div className="mt-4">
               <p role="status">Demo form completed. No enquiry has been sent.</p>
               <button className="pill pill-primary mt-5" type="button" onClick={closeModal}>Close</button>
             </div>
-          ) : modal === 'test-drive' ? (
+          ) : testDriveOpen ? (
             <form className="test-drive-form" onSubmit={submit}>
               <p className="body-copy">Get behind the wheel of the Škoda Slavia.</p>
               <div className="test-drive-fields">
-                <label className="test-drive-field">
+                <label className="test-drive-field col-span-full">
                   <span className="sr-only">Full name</span>
                   <input name="name" autoComplete="name" placeholder="Full name" required />
                 </label>
+                <div className="test-drive-field">
+                  <label className="sr-only" htmlFor="test-drive-city">Preferred city</label>
+                  <select id="test-drive-city" name="city" value={city} onChange={(event) => setCity(event.target.value)} required>
+                    <option value="" disabled>Preferred city</option>
+                    {Object.keys(dealersByCity).map((name) => <option key={name}>{name}</option>)}
+                  </select>
+                </div>
+                <div className="test-drive-field">
+                  <label className="sr-only" htmlFor="test-drive-dealer">Dealer</label>
+                  <select key={city} id="test-drive-dealer" name="dealer" defaultValue="" disabled={!city} required>
+                    <option value="" disabled>Dealer</option>
+                    {city && <option>Any Škoda dealer</option>}
+                    {(dealersByCity[city] ?? []).map((dealer) => <option key={dealer}>{dealer}</option>)}
+                  </select>
+                </div>
                 <label className="test-drive-field">
                   <span className="sr-only">Email address</span>
                   <input name="email" type="email" autoComplete="email" placeholder="Email address" required />
@@ -183,34 +215,17 @@ export default function SlaviaLanding() {
                   <span className="sr-only">Mobile number</span>
                   <input name="phone" type="tel" autoComplete="tel" placeholder="Mobile number" required />
                 </label>
-                <label className="test-drive-field">
-                  <span className="sr-only">Preferred city</span>
-                  <select name="city" defaultValue="" required>
-                    <option value="" disabled>Preferred city</option>
-                    {['Bengaluru', 'Chennai', 'Delhi', 'Hyderabad', 'Mumbai', 'Pune', 'Other city'].map((city) => (
-                      <option key={city}>{city}</option>
-                    ))}
-                  </select>
-                </label>
               </div>
               <label className="test-drive-consent">
                 <input name="offers" type="checkbox" />
                 <span>I’d like to hear about Škoda offers.</span>
               </label>
               <div className="test-drive-actions">
-                <button className="test-drive-submit" type="submit">Book a Test Drive <Arrow /></button>
+                <button className="pill pill-primary test-drive-submit" type="submit">Book a Test Drive <Arrow /></button>
                 <p className="body-copy">Demo form. Your details stay on this page.</p>
               </div>
             </form>
-          ) : (
-            <form onSubmit={submit} className="grid gap-4 mt-5">
-              <p className="body-copy">Preview form only — no information is transmitted or saved.</p>
-              <label>Name<input name="name" required placeholder="Your name" autoComplete="name" /></label>
-              <label>Email<input name="email" type="email" required placeholder="Your email" autoComplete="email" /></label>
-              <label>Message<textarea name="message" rows={3} required placeholder="How can we help?" /></label>
-              <button className="pill pill-primary" type="submit">Submit demo</button>
-            </form>
-          )}
+          ) : null}
         </div>
       </dialog>
     </>
