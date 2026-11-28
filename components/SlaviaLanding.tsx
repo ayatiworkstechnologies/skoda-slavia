@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 const features = [
@@ -52,27 +53,25 @@ function Arrow({ left = false }: { left?: boolean }) {
 }
 
 export default function SlaviaLanding() {
+  const router = useRouter();
   const [reason, setReason] = useState(1);
   const [view, setView] = useState({ index: 0, direction: 0 });
   const [shade, setShade] = useState(0);
   const [testDriveOpen, setTestDriveOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
-  const confirmationHeading = useRef<HTMLHeadingElement>(null);
   const main = useRef<HTMLElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const openTestDrive = () => {
     lastFocus.current = document.activeElement as HTMLElement;
-    setSubmitted(false);
+    setSubmitError('');
     setTestDriveOpen(true);
   };
   const closeModal = () => { dialog.current?.close(); setTestDriveOpen(false); lastFocus.current?.focus(); };
   useEffect(() => {
     if (testDriveOpen && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [testDriveOpen]);
-  useEffect(() => {
-    if (submitted) confirmationHeading.current?.focus();
-  }, [submitted]);
   useEffect(() => {
     const content = main.current;
     if (!content || !('IntersectionObserver' in window)) return;
@@ -86,7 +85,32 @@ export default function SlaviaLanding() {
     content.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);
-  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setSubmitted(true); };
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError('');
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const payload = Object.fromEntries(data.entries()) as Record<string, FormDataEntryValue | boolean>;
+    payload.offers = data.get('offers') === 'on';
+
+    try {
+      const response = await fetch('/api/test-drive', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({})) as { message?: string };
+      if (!response.ok) throw new Error(result.message || 'Unable to send your request.');
+      dialog.current?.close();
+      router.push('/thank-you');
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to send your request. Please try again.');
+      setIsSubmitting(false);
+    }
+  };
   const changeView = (direction: -1 | 1) => setView(({ index }) => ({
     index: (index + direction + views.length) % views.length,
     direction,
@@ -176,7 +200,7 @@ export default function SlaviaLanding() {
           {actions('justify-center')}
         </section>
       </main>
-      <footer className="footer"><div className="shell flex flex-wrap items-center justify-between gap-4"><p>© 2026 Škoda Auto India · Concept landing page</p><nav aria-label="Footer navigation" className="flex flex-wrap gap-5"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#gallery">Gallery</a><a href={contactHref}>Contact</a></nav></div></footer>
+      <footer className="footer"><div className="shell flex flex-wrap items-center justify-between gap-4"><p>© 2026 Škoda Auto India · All Rights Reserved</p><nav aria-label="Footer navigation" className="flex flex-wrap gap-5"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#gallery">Gallery</a><a href={contactHref}>Contact</a></nav></div></footer>
       <dialog
         ref={dialog}
         className="enquiry-dialog test-drive-dialog"
@@ -186,14 +210,7 @@ export default function SlaviaLanding() {
       >
         <div className="dialog-content">
           <button className="dialog-close" type="button" onClick={closeModal} aria-label="Close dialog">×</button>
-          {submitted ? (
-            <div className="test-drive-success">
-              <span className="test-drive-success-icon" aria-hidden="true" />
-              <h2 id="dialog-title" ref={confirmationHeading} tabIndex={-1}>Thank you!</h2>
-              <p className="body-copy" role="status">Your test-drive form is complete. This was a demo, so no booking was sent.</p>
-              <button className="pill pill-primary" type="button" onClick={closeModal}>Back to the Slavia</button>
-            </div>
-          ) : testDriveOpen ? (
+          {testDriveOpen ? (
             <form className="test-drive-form" onSubmit={submit}>
               <h2 id="dialog-title">Book a Test Drive</h2>
               <p className="body-copy">Get behind the wheel of the Škoda Slavia.</p>
@@ -238,9 +255,13 @@ export default function SlaviaLanding() {
                 <input name="offers" type="checkbox" />
                 <span>I’d like to hear about Škoda offers.</span>
               </label>
+              <label className="test-drive-honeypot" aria-hidden="true">
+                Website<input name="website" type="text" tabIndex={-1} autoComplete="off" />
+              </label>
+              {submitError && <p className="test-drive-error" role="alert">{submitError}</p>}
               <div className="test-drive-actions">
-                <button className="pill pill-primary test-drive-submit" type="submit">Book a Test Drive <Arrow /></button>
-                <p className="body-copy">Demo form. Your details stay on this page.</p>
+                <button className="pill pill-primary test-drive-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending request...' : <>Book a Test Drive <Arrow /></>}</button>
+                <p className="body-copy">We&apos;ll use your details only to arrange your test drive.</p>
               </div>
             </form>
           ) : null}
