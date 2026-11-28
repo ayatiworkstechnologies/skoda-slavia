@@ -31,15 +31,21 @@ const shades = [
   { title: 'Steel-grey', imagePrefix: 'steel-grey', value: '#686e73' },
 ];
 const contactHref = 'tel:1800123090909';
-const dealersByCity: Record<string, string[]> = {
-  Bengaluru: ['TAFE Access Škoda, St Marks Road', 'PPS Škoda, Rajajinagar'],
-  Chennai: ['Gurudev Škoda, Kattupakkam', 'Kun Škoda, Perungudi'],
-  Delhi: ['Buglee Škoda, Moti Nagar', 'Jai Škoda, Safdarjung Enclave'],
-  Hyderabad: ['Mahavir Škoda, Jubilee Hills', 'Mody Škoda, Attapur'],
-  Mumbai: ['Mody Škoda, Worli'],
-  Pune: ['Garve Škoda, Bhandarkar Road', 'Dhone Škoda, Parvati'],
-  'Other city': [],
-};
+const testDriveSlots = [
+  '10:00 AM – 11:00 AM',
+  '11:00 AM – 12:00 PM',
+  '12:00 PM – 1:00 PM',
+  '1:00 PM – 2:00 PM',
+  '2:00 PM – 3:00 PM',
+  '3:00 PM – 4:00 PM',
+  '4:00 PM – 5:00 PM',
+];
+const bookingDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 function Arrow({ left = false }: { left?: boolean }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={left ? { transform: 'rotate(180deg)' } : undefined}><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -50,21 +56,23 @@ export default function SlaviaLanding() {
   const [view, setView] = useState({ index: 0, direction: 0 });
   const [shade, setShade] = useState(0);
   const [testDriveOpen, setTestDriveOpen] = useState(false);
-  const [city, setCity] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const confirmationHeading = useRef<HTMLHeadingElement>(null);
   const main = useRef<HTMLElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const openTestDrive = () => {
     lastFocus.current = document.activeElement as HTMLElement;
     setSubmitted(false);
-    setCity('');
     setTestDriveOpen(true);
   };
   const closeModal = () => { dialog.current?.close(); setTestDriveOpen(false); lastFocus.current?.focus(); };
   useEffect(() => {
     if (testDriveOpen && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [testDriveOpen]);
+  useEffect(() => {
+    if (submitted) confirmationHeading.current?.focus();
+  }, [submitted]);
   useEffect(() => {
     const content = main.current;
     if (!content || !('IntersectionObserver' in window)) return;
@@ -178,14 +186,16 @@ export default function SlaviaLanding() {
       >
         <div className="dialog-content">
           <button className="dialog-close" type="button" onClick={closeModal} aria-label="Close dialog">×</button>
-          <h2 id="dialog-title">Book a Test Drive</h2>
           {submitted ? (
-            <div className="mt-4">
-              <p role="status">Demo form completed. No enquiry has been sent.</p>
-              <button className="pill pill-primary mt-5" type="button" onClick={closeModal}>Close</button>
+            <div className="test-drive-success">
+              <span className="test-drive-success-icon" aria-hidden="true" />
+              <h2 id="dialog-title" ref={confirmationHeading} tabIndex={-1}>Thank you!</h2>
+              <p className="body-copy" role="status">Your test-drive form is complete. This was a demo, so no booking was sent.</p>
+              <button className="pill pill-primary" type="button" onClick={closeModal}>Back to the Slavia</button>
             </div>
           ) : testDriveOpen ? (
             <form className="test-drive-form" onSubmit={submit}>
+              <h2 id="dialog-title">Book a Test Drive</h2>
               <p className="body-copy">Get behind the wheel of the Škoda Slavia.</p>
               <div className="test-drive-fields">
                 <label className="test-drive-field col-span-full">
@@ -193,18 +203,15 @@ export default function SlaviaLanding() {
                   <input name="name" autoComplete="name" placeholder="Full name" required />
                 </label>
                 <div className="test-drive-field">
-                  <label className="sr-only" htmlFor="test-drive-city">Preferred city</label>
-                  <select id="test-drive-city" name="city" value={city} onChange={(event) => setCity(event.target.value)} required>
-                    <option value="" disabled>Preferred city</option>
-                    {Object.keys(dealersByCity).map((name) => <option key={name}>{name}</option>)}
-                  </select>
+                  <label className="sr-only" htmlFor="test-drive-city">City</label>
+                  <input id="test-drive-city" name="city" value="Raipur" readOnly />
                 </div>
                 <div className="test-drive-field">
                   <label className="sr-only" htmlFor="test-drive-dealer">Dealer</label>
-                  <select key={city} id="test-drive-dealer" name="dealer" defaultValue="" disabled={!city} required>
+                  <select id="test-drive-dealer" name="dealer" defaultValue="" required>
                     <option value="" disabled>Dealer</option>
-                    {city && <option>Any Škoda dealer</option>}
-                    {(dealersByCity[city] ?? []).map((dealer) => <option key={dealer}>{dealer}</option>)}
+                    <option>Speed Škoda, Tatibandh</option>
+                    <option>KNS Škoda, Mowa</option>
                   </select>
                 </div>
                 <label className="test-drive-field">
@@ -215,6 +222,17 @@ export default function SlaviaLanding() {
                   <span className="sr-only">Mobile number</span>
                   <input name="phone" type="tel" autoComplete="tel" placeholder="Mobile number" required />
                 </label>
+                <div className="test-drive-field">
+                  <label htmlFor="test-drive-date">Preferred date</label>
+                  <input id="test-drive-date" name="date" type="date" min={bookingDate.format(new Date())} required />
+                </div>
+                <div className="test-drive-field">
+                  <label htmlFor="test-drive-slot">Preferred time slot (IST)</label>
+                  <select id="test-drive-slot" name="timeSlot" defaultValue="" required>
+                    <option value="" disabled>Select time slot</option>
+                    {testDriveSlots.map((slot) => <option key={slot}>{slot}</option>)}
+                  </select>
+                </div>
               </div>
               <label className="test-drive-consent">
                 <input name="offers" type="checkbox" />

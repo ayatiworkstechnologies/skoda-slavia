@@ -203,6 +203,33 @@ h2 { font-weight: 800; font-size: clamp(22px,2.65vw,43px); line-height: 1.16; le
   gap: 14px;
   min-height: 48px;
 }
+.test-drive-success {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-block: 20px;
+  text-align: center;
+  animation: rise .25s ease-out;
+}
+.test-drive-success h2 { padding-right: 0; }
+.test-drive-success .body-copy { max-width: 36ch; }
+.test-drive-success-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-skoda-mint);
+  color: var(--color-skoda-forest);
+}
+.test-drive-success-icon::before {
+  content: '';
+  width: 10px;
+  height: 19px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
 @media (max-width: 480px) {
   .test-drive-fields { grid-template-columns: 1fr; row-gap: 8px; }
 }
