@@ -14,7 +14,7 @@ const skodaNext = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Škoda Slavia | Landing Page',
+  title: 'Škoda Slavia in Raipur: Book Your Test Drive Today',
   description: 'Explore the Škoda Slavia design, performance and features.',
   icons: {
     icon: { url: '/images/skoda-fav.png', type: 'image/png', sizes: '300x300' },

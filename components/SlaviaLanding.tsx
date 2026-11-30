@@ -52,11 +52,24 @@ function Arrow({ left = false }: { left?: boolean }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={left ? { transform: 'rotate(180deg)' } : undefined}><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
+const photos = [
+  { src: 'ga-1.png', label: 'Exterior', alt: 'Škoda Slavia parked on a city street', fit: 'cover' },
+  { src: 'ga-2.png', label: 'Interior', alt: 'Škoda Slavia front seats and cabin', fit: 'cover' },
+  { src: 'ga-3.png', label: 'Boot', alt: 'Škoda Slavia boot space', fit: 'cover' },
+  { src: 'ga-4.png', label: 'Dashboard', alt: 'Škoda Slavia dashboard with digital cockpit and infotainment', fit: 'cover' },
+];
+
+// Set to false if the dealer does not offer home test drives.
+const OFFERS_HOME_TEST_DRIVE = true;
+const trustPoints = ['Authorised dealer', '5-Star safety', ...(OFFERS_HOME_TEST_DRIVE ? ['Home test drive in Raipur'] : [])];
+
 export default function SlaviaLanding() {
   const router = useRouter();
   const [reason, setReason] = useState(1);
   const [view, setView] = useState({ index: 0, direction: 0 });
   const [shade, setShade] = useState(0);
+  const [photo, setPhoto] = useState(0);
+  const changePhoto = (d: number) => setPhoto(i => (i + d + photos.length) % photos.length);
   const [testDriveOpen, setTestDriveOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -119,7 +132,7 @@ export default function SlaviaLanding() {
   const activeShade = shades[shade];
   const galleryImage = `/images/${activeShade.imagePrefix}-${view.index + 1}.png`;
   const activeReason = reasons[reason];
-  const actions = (extra = '') => <div className={`flex flex-wrap items-center gap-4 ${extra}`}><button className="pill pill-primary" onClick={openTestDrive}>Book a Test Drive</button><a className="pill pill-dark" href={contactHref}>Contact</a></div>;
+  const actions = (extra = '') => <><div className={`flex flex-wrap items-center gap-4 ${extra}`}><button className="pill pill-primary" onClick={openTestDrive}>Book a Test Drive</button><a className="pill pill-dark" href={contactHref}>Contact</a></div><ul className={`trust-strip${extra.includes('justify-center') ? ' justify-center' : ''}`} aria-label="Why book with us">{trustPoints.map(point => <li key={point}>{point}</li>)}</ul></>;
 
   return (
     <>
@@ -130,7 +143,7 @@ export default function SlaviaLanding() {
       <main id="home" ref={main}>
         <section className="hero shell relative" aria-labelledby="hero-title">
           <div className="hero-rectangle" aria-hidden="true"><span>Elegance meets exhilaration.</span></div>
-          <div className="hero-copy"><h1 id="hero-title">THE NEW<br/>ŠKODA SLAVIA.</h1>{actions('hero-actions')}</div>
+          <div className="hero-copy"><h1 id="hero-title"><span className="hero-display" aria-hidden="true">THE NEW<br/>ŠKODA SLAVIA.</span><span className="hero-subline">Škoda Slavia in Raipur: Book Your Test Drive Today</span></h1>{actions('hero-actions')}</div>
           <p className="hero-price">Starting from<br/><strong>₹9.99 Lakh.</strong></p>
           <div className="hero-car"><Image src="/images/slavia-side.png" alt="Škoda Slavia in side profile" width={792} height={319} priority className="car-image" /></div>
           <div className="hero-reflection" aria-hidden="true"><Image src="/images/slavia-side.png" alt="" width={792} height={319}/></div>
@@ -186,6 +199,25 @@ export default function SlaviaLanding() {
           </div>
         </section>
 
+        <section className="photo-gallery" id="photos" aria-labelledby="photos-title">
+          <div className="shell">
+            <h2 id="photos-title">ŠKODA SLAVIA GALLERY.</h2>
+            <div className="photo-stage" aria-roledescription="carousel">
+              <div className="photo-track" style={{ transform: `translateX(-${photo * 100}%)` }}>
+                {photos.map((item, i) => <figure key={item.src} className={`photo-slide fit-${item.fit}`} aria-hidden={i !== photo} aria-label={`${i + 1} of ${photos.length}`}>
+                  <Image src={`/images/${item.src}`} alt={item.alt} fill sizes="(max-width: 1000px) 90vw, 1280px" />
+                  <figcaption>{item.label}</figcaption>
+                </figure>)}
+              </div>
+              <button className="arrow-button photo-arrow prev" aria-label="Previous photo" onClick={() => changePhoto(-1)}><Arrow left /></button>
+              <button className="arrow-button arrow-filled photo-arrow next" aria-label="Next photo" onClick={() => changePhoto(1)}><Arrow /></button>
+            </div>
+            <div className="photo-progress" role="tablist" aria-label="Choose photo">
+              {photos.map((item, i) => <button key={item.src} role="tab" aria-selected={i === photo} aria-label={item.label} className={i === photo ? 'active' : ''} onClick={() => setPhoto(i)} />)}
+            </div>
+          </div>
+        </section>
+
         <section className="experience shell text-center" aria-labelledby="experience-title" data-reveal="text">
           <h2 id="experience-title">DISCOVER THE SLAVIA EXPERIENCE.</h2>
           <p className="body-copy mx-auto">Explore the perfect blend of European design, advanced technology, premium comfort and dynamic performance.</p>
@@ -200,7 +232,7 @@ export default function SlaviaLanding() {
           {actions('justify-center')}
         </section>
       </main>
-      <footer className="footer"><div className="shell flex flex-wrap items-center justify-between gap-4"><p>© 2026 Škoda Auto India · All Rights Reserved</p><nav aria-label="Footer navigation" className="flex flex-wrap gap-5"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#gallery">Gallery</a><a href={contactHref}>Contact</a></nav></div></footer>
+      <footer className="footer"><div className="shell flex flex-wrap items-center justify-between gap-4"><p>© 2026 Škoda Auto India · All Rights Reserved</p><nav aria-label="Footer navigation" className="flex flex-wrap gap-5"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#gallery">Colours</a><a href="#photos">Gallery</a><a href={contactHref}>Contact</a></nav></div></footer>
       <dialog
         ref={dialog}
         className="enquiry-dialog test-drive-dialog"

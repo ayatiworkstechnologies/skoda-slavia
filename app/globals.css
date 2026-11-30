@@ -297,3 +297,26 @@ h2 { font-weight: 800; font-size: clamp(22px,2.65vw,43px); line-height: 1.16; le
 @media (max-width: 370px) { .model { display: none; } .brand-divider { display: none; } .pill { min-width: 120px; padding-inline: 10px; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .experience > .body-copy { margin-inline: auto; }
+
+.trust-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-top: 1rem; font-size: 13px; letter-spacing: .02em; color: var(--color-skoda-grey); list-style: none; padding: 0; }
+.trust-strip li + li::before { content: '·'; margin-right: .6rem; opacity: .6; }
+
+.hero h1 .hero-display { display: block; }
+.hero h1 .hero-subline { display: block; margin-top: .9rem; font-size: clamp(15px,1.35vw,21px); font-weight: 600; line-height: 1.35; letter-spacing: -.01em; color: var(--color-skoda-forest); }
+
+.photo-gallery { padding-block: clamp(48px, 7vw, 96px); }
+.photo-gallery h2 { text-align: center; font-size: clamp(22px, 3.6vw, 48px); margin-bottom: clamp(24px, 4vw, 56px); }
+.photo-stage { position: relative; overflow: hidden; aspect-ratio: 16 / 7; background: #f3f4f2; }
+.photo-track { display: flex; height: 100%; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+.photo-slide { position: relative; flex: 0 0 100%; margin: 0; }
+.photo-slide.fit-cover img { object-fit: cover; }
+.photo-slide.fit-contain img { object-fit: contain; padding: 4% 8%; }
+.photo-slide figcaption { position: absolute; left: 16px; bottom: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.88); color: var(--color-skoda-forest); font-size: 13px; font-weight: 600; }
+.photo-arrow { position: absolute; top: 50%; translate: 0 -50%; background: rgba(255,255,255,.85); }
+.photo-arrow.prev { left: 14px; } .photo-arrow.next { right: 14px; }
+.photo-arrow.arrow-filled { background: var(--color-skoda-forest); color: #fff; }
+.photo-progress { display: flex; width: min(60%, 480px); margin: 28px auto 0; }
+.photo-progress button { flex: 1; height: 3px; border: 0; padding: 0; background: #e3e3e3; cursor: pointer; transition: background-color .3s; }
+.photo-progress button.active { background: var(--color-skoda-forest); }
+@media (max-width: 700px) { .photo-stage { aspect-ratio: 4 / 3; } }
+@media (prefers-reduced-motion: reduce) { .photo-track { transition: none; } }
