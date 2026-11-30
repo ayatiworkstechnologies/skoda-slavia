@@ -102,8 +102,8 @@ export default function SlaviaLanding() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const result = await response.json().catch(() => ({})) as { message?: string };
-      if (!response.ok) throw new Error(result.message || 'Unable to send your request.');
+      const result = await response.json().catch(() => ({})) as { message?: string; detail?: string; error?: string };
+      if (!response.ok) throw new Error(result.message || result.detail || result.error || 'Unable to send your request.');
       dialog.current?.close();
       router.push('/thank-you');
     } catch (error) {
