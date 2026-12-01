@@ -1,6 +1,11 @@
-@import 'tailwindcss';
+/* Fonts (replaces next/font/local) */
+@font-face { font-family: 'SKODA Next'; src: url('../fonts/SKODANext-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'SKODA Next'; src: url('../fonts/SKODANext-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'SKODA Next'; src: url('../fonts/SKODANext-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'SKODA Next'; src: url('../fonts/SKODANext-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
 
-@theme {
+:root {
+  --font-skoda-next: 'SKODA Next';
   --color-skoda-black: #161718;
   --color-skoda-green: #419468;
   --color-skoda-white: #ffffff;
@@ -11,9 +16,28 @@
   --color-skoda-forest: #0e3a2f;
 }
 
-@theme inline {
-  --font-sans: var(--font-skoda-next), Arial, Helvetica, sans-serif;
-}
+/* Minimal reset (replaces Tailwind preflight) */
+*, ::before, ::after { border: 0 solid; }
+img, svg { display: block; vertical-align: middle; }
+img { max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; background: transparent; }
+button { padding: 0; }
+ul { margin: 0; }
+dialog { padding: 0; }
+figure { margin: 0; }
+
+/* Utilities previously supplied by Tailwind */
+.flex { display: flex; } .grid { display: grid; } .relative { position: relative; }
+.flex-wrap { flex-wrap: wrap; } .items-center { align-items: center; }
+.justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
+.gap-4 { gap: 1rem; } .gap-5 { gap: 1.25rem; }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.col-span-full { grid-column: 1 / -1; } .text-center { text-align: center; } .mx-auto { margin-inline: auto; }
+.object-contain { object-fit: contain; } .object-cover { object-fit: cover; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+.img-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }

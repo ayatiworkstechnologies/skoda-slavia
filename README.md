@@ -1,31 +1,27 @@
-# Škoda Slavia — Next.js landing page
+# Škoda Slavia – Raipur Landing Page
 
-Responsive implementation of the supplied landing-page screenshot and palette.
-
-## Run locally
-
-Requires Node.js 20.9 or later (Node 22 LTS recommended).
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:3000. For a production build run `npm run build` and `npm start`.
+Static HTML/CSS/JS landing page with a PHP endpoint for the test-drive form.
 
 ## Structure
 
-- `app/layout.tsx` — metadata and root layout
-- `app/page.tsx` — home route
-- `app/globals.css` — Tailwind CSS v4 theme and responsive styling
-- `components/SlaviaLanding.tsx` — editable page sections, feature tabs, gallery, and test-drive form
-- `app/api/test-drive/route.ts` — forwards test-drive submissions to the Ayati Works records API
-- `app/thank-you/page.tsx` — confirmation page shown after successful delivery
-- `public/images/` — local PNG assets for the hero, overview, reasons, gallery, and feature cards
+```
+index.html          Landing page
+thank-you.html      Shown after a successful test-drive request
+css/styles.css      All styles
+js/main.js          Interactivity (reasons, colour picker, carousel, form)
+api/test-drive.php  Forwards form data to the booking API (keeps the API key server-side)
+fonts/              ŠKODA Next web fonts
+images/             All images
+```
 
-## Notes before production
+## Run locally
 
-- Some local images are screenshot-derived and may look soft on large screens. Replace with licensed original high-resolution images. The wordmark is a text approximation.
-- The gallery uses the supplied PNGs for six exterior colours, with three views per colour.
-- Pricing and specifications are taken from the provided design; they have not been independently verified. The duplicate reason labels in the reference were expanded into distinct demo categories.
-- Test-drive details are submitted through the local API route to the Ayati Works records API. Contact links open the phone app for Škoda’s toll-free number.
+```
+php -S localhost:8000
+```
+
+Then open http://localhost:8000. (Without PHP, `python3 -m http.server 8000` works for everything except form submission.)
+
+## Deploy
+
+Upload all files to any host with PHP 7.4+ and the cURL extension (e.g. cPanel / shared hosting).

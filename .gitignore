@@ -1,7 +1,3 @@
-node_modules/
-.next/
-out/
-.env*
-*.tsbuildinfo
 .DS_Store
 *.zip
+.env*
