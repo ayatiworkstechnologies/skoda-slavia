@@ -1,0 +1,51 @@
+/* [project]/app/skodanext_53c424fc.module.css [app-client] (css) */
+@font-face {
+  font-family: skodaNext;
+  src: url("../media/SKODANext_Light-s.p.2pqlv4mrrgvyo.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: skodaNext;
+  src: url("../media/SKODANext_Regular-s.p.1pmq-k68u2qxj.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: skodaNext;
+  src: url("../media/SKODANext_Bold-s.p.1c8hyzynew0bu.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: skodaNext;
+  src: url("../media/SKODANext_Black-s.p.3uiahjmm8343x.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: skodaNext Fallback;
+  src: local(Arial);
+  ascent-override: 95.96%;
+  descent-override: 24.89%;
+  line-gap-override: 0.0%;
+  size-adjust: 99.63%;
+}
+
+.skodanext_53c424fc-module__naUWUq__className {
+  font-family: skodaNext, skodaNext Fallback;
+}
+
+.skodanext_53c424fc-module__naUWUq__variable {
+  --font-skoda-next: "skodaNext", "skodaNext Fallback";
+}
+
+/*# sourceMappingURL=app_skodanext_53c424fc_module_css_1igg3k2-ikub5._.single.css.map*/

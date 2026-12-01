@@ -1,0 +1,13 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/app/_not-found/page": [
+      "static/media/SKODANext_Light-s.p.2pqlv4mrrgvyo.woff2",
+      "static/media/SKODANext_Regular-s.p.1pmq-k68u2qxj.woff2",
+      "static/media/SKODANext_Bold-s.p.1c8hyzynew0bu.woff2",
+      "static/media/SKODANext_Black-s.p.3uiahjmm8343x.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}
