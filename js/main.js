@@ -3,7 +3,6 @@
 
   // Form endpoint. api/test-drive.php keeps the API key on the server.
   var TEST_DRIVE_ENDPOINT = 'api/test-drive.php';
-  var CONTACT_HREF = 'tel:1800123090909';
   // Set to false if the dealer does not offer home test drives.
   var OFFERS_HOME_TEST_DRIVE = true;
 
@@ -30,7 +29,7 @@
     var extra = slot.getAttribute('data-actions');
     var row = document.createElement('div');
     row.className = ('flex flex-wrap items-center gap-4 ' + extra).trim();
-    row.innerHTML = '<button class="pill pill-primary" data-open-test-drive>Book a Test Drive</button><a class="pill pill-dark" href="' + CONTACT_HREF + '">Contact</a>';
+    row.innerHTML = '<button class="pill pill-primary" data-open-test-drive>Book a Test Drive</button>';
     var list = document.createElement('ul');
     list.className = 'trust-strip' + (extra.indexOf('justify-center') > -1 ? ' justify-center' : '');
     list.setAttribute('aria-label', 'Why book with us');
