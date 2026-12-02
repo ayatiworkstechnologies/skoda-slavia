@@ -22,7 +22,6 @@ if (!is_array($form)) {
 $payload = [
     'full_name' => $form['name'] ?? null,
     'city' => $form['city'] ?? null,
-    'dealer' => $form['dealer'] ?? null,
     'email_address' => $form['email'] ?? null,
     'mobile_number' => $form['phone'] ?? null,
     'preferred_date' => $form['date'] ?? null,
