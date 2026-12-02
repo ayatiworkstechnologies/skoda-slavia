@@ -141,15 +141,16 @@
           </label>
           <div class="test-drive-field">
             <label class="sr-only" for="test-drive-city">City</label>
-            <input id="test-drive-city" name="city" value="Raipur" readonly>
+            <select id="test-drive-city" name="city" required>
+              <option value="" disabled selected>Select city</option>
+              <option>Raipur</option>
+              <option>Bhilai</option>
+              <option>Jagdalpur</option>
+            </select>
           </div>
           <div class="test-drive-field">
             <label class="sr-only" for="test-drive-dealer">Dealer</label>
-            <select id="test-drive-dealer" name="dealer" required>
-              <option value="" disabled selected>Dealer</option>
-              <option>Speed Škoda, Tatibandh</option>
-              <option>KNS Škoda, Mowa</option>
-            </select>
+            <input id="test-drive-dealer" name="dealer" value="KNS Škoda" readonly>
           </div>
           <label class="test-drive-field">
             <span class="sr-only">Email address</span>
